@@ -18,7 +18,7 @@ def validate_http_url(value: str | None, field_name: str) -> None:
     if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
         raise ValueError(f"{field_name} must be an absolute http(s) URL")
     try:
-        parsed.port
+        _ = parsed.port
     except ValueError as exc:
         raise ValueError(f"{field_name} contains an invalid port") from exc
 
