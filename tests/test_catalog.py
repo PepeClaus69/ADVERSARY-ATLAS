@@ -32,3 +32,14 @@ def test_cli_add_list_export_duplicate(tmp_path,monkeypatch,capsys):
     assert main()==0 and json.loads(out.read_text())["schema_version"]==1
     monkeypatch.setattr("sys.argv",["atlas","--tools-db",str(db),"tool","add","Test Tool","--category","analysis","--description","duplicate","--source","docs"])
     assert main()==2 and "already exists" in capsys.readouterr().err
+
+def test_cli_import(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "source.json"
+    export_catalog([sample()], source)
+    target = tmp_path / "target.jsonl"
+    monkeypatch.setattr("sys.argv", [
+        "atlas", "--tools-db", str(target), "tool", "import", "--input", str(source)
+    ])
+    assert main() == 0
+    assert "Imported 1 tool(s)" in capsys.readouterr().out
+    assert load_tools(target)[0].name == "Example Framework"
