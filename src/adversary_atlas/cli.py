@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse,json,sys
 from pathlib import Path
-from .catalog import export_catalog
+from .catalog import export_catalog, import_catalog
 from .indicators import classify
 from .models import Evidence,Indicator,SecurityTool,utc_now
 from .scoring import score_indicator
@@ -22,6 +22,7 @@ def _parser():
     ta=subs.add_parser("add",help="Add a tool/framework"); ta.add_argument("name"); ta.add_argument("--category",required=True); ta.add_argument("--description",required=True); ta.add_argument("--source",required=True); ta.add_argument("--license",default="Unknown"); ta.add_argument("--website"); ta.add_argument("--capability",action="append",default=[]); ta.add_argument("--risk",action="append",default=[]); ta.add_argument("--defensive-use",action="append",default=[]); ta.add_argument("--tag",action="append",default=[]); ta.add_argument("--confidence",choices=["low","medium","high","unknown"],default="unknown")
     subs.add_parser("list",help="List catalog entries")
     te=subs.add_parser("export",help="Export versioned catalog"); te.add_argument("--output",required=True)
+    ti=subs.add_parser("import",help="Validate and import a versioned catalog"); ti.add_argument("--input",required=True)
     return parser
 
 def main():
@@ -36,8 +37,15 @@ def main():
                 print(json.dumps({"status":"saved","tool":entry.to_dict()},indent=2))
             elif args.tool_command=="list":
                 for item in records: print(json.dumps(item.to_dict(),sort_keys=True))
-            else:
+            elif args.tool_command=="export":
                 export_catalog(records,args.output); print(f"Exported {len(records)} tool(s) to {args.output}")
+            else:
+                imported=import_catalog(args.input)
+                existing={x.name.casefold() for x in records}
+                duplicates=[x.name for x in imported if x.name.casefold() in existing]
+                if duplicates: raise ValueError("Import contains existing tool names: " + ", ".join(duplicates))
+                save_tools(args.tools_db,records+imported)
+                print(f"Imported {len(imported)} tool(s) from {args.input}")
             return 0
         records=load_indicators(args.db)
         if args.command=="add":
