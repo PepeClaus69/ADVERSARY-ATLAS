@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pepeclaus69.github.io/ADVERSARY-ATLAS/schemas/tool-catalog-v1.json",
+  "title": "ADVERSARY-ATLAS Tool Catalog",
+  "type": "object",
+  "required": ["schema", "schema_version", "tools"],
+  "properties": {
+    "schema": {"const": "adversary-atlas.tool-catalog"},
+    "schema_version": {"const": 1},
+    "tools": {"type": "array", "items": {"type": "object", "required": ["name", "category", "description", "source", "license"], "properties": {
+      "name": {"type": "string", "minLength": 1}, "category": {"type": "string", "minLength": 1},
+      "description": {"type": "string", "minLength": 1}, "source": {"type": "string", "minLength": 1},
+      "license": {"type": "string", "minLength": 1}, "website": {"type": ["string", "null"], "format": "uri"},
+      "capabilities": {"type": "array", "items": {"type": "string"}}, "risks": {"type": "array", "items": {"type": "string"}},
+      "defensive_uses": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
+      "confidence": {"enum": ["low", "medium", "high", "unknown"]}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}
+    }, "additionalProperties": false}}
+  },
+  "additionalProperties": false
+}
