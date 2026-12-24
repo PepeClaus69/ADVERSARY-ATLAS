@@ -72,6 +72,7 @@ The IOC database defaults to atlas.jsonl; override it with --db ./data/case.json
 | atlas tool add NAME ... | Add a sourced tool/framework record |
 | atlas tool list | List catalog entries |
 | atlas tool export --output FILE | Export versioned catalog JSON |
+| atlas tool import --input FILE | Validate and import a versioned catalog |
 | atlas add VALUE --source LABEL | Add an IOC and evidence |
 | atlas list | List IOC records and completeness assessments |
 | atlas export --output FILE | Export IOC records as JSON |
@@ -81,7 +82,7 @@ Run atlas tool add --help and atlas add --help for complete options.
 
 ## Catalog schema
 
-The versioned catalog envelope contains schema = adversary-atlas.tool-catalog, schema_version = 1, and a tools array. JSON Schema is published at schemas/tool-catalog-v1.json. Python helpers are in adversary_atlas.catalog. Import rejects unsupported versions and malformed records rather than silently dropping them.
+The versioned catalog envelope contains schema = adversary-atlas.tool-catalog, schema_version = 1, and a tools array. JSON Schema is published at schemas/tool-catalog-v1.json. Python helpers are in adversary_atlas.catalog. The CLI import command rejects unsupported versions, malformed records, and duplicate names rather than silently overwriting local data.
 
 The application does not fetch submitted websites or evidence references. Local JSONL may contain sensitive case context; protect it with filesystem permissions, backups, and your retention policy.
 
