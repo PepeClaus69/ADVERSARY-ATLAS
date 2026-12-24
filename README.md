@@ -18,7 +18,7 @@ ADVERSARY-ATLAS is an open-source Python toolkit for collecting, normalizing, do
 
 ## Quick start
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. Linux is a supported platform; the automated CI suite runs on `ubuntu-latest` and tests Python 3.10, 3.11, and 3.12. The package uses standard Python functionality and has no required operating-system-specific dependencies. macOS and Windows are also intended to work with a compatible Python installation.
 
 ```bash
 python -m venv .venv
