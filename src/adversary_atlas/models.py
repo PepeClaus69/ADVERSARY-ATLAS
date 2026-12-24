@@ -26,8 +26,8 @@ class Evidence:
             raise ValueError("confidence must be low, medium, high, or unknown")
         if self.reference:
             parsed = urlparse(self.reference)
-            if parsed.scheme not in {"http", "https"}:
-                raise ValueError("Evidence reference must be an http(s) URL")
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                raise ValueError("Evidence reference must be an absolute http(s) URL")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -63,7 +63,7 @@ class Indicator:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Indicator":
+    def from_dict(cls, data: dict[str, Any]) -> Indicator:
         allowed = {"value", "kind", "evidence", "tags", "first_seen", "last_seen", "context"}
         unknown = set(data) - allowed
         if unknown:
