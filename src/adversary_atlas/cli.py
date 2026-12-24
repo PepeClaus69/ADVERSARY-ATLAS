@@ -13,14 +13,20 @@ from .store import load_indicators, save_indicators
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="atlas", description="Evidence-first defensive intelligence toolkit")
-    parser.add_argument("--db", default="atlas.jsonl", help="Local JSONL database (default: atlas.jsonl)")
+    parser = argparse.ArgumentParser(
+        prog="atlas", description="Evidence-first defensive intelligence toolkit"
+    )
+    parser.add_argument(
+        "--db", default="atlas.jsonl", help="Local JSONL database (default: atlas.jsonl)"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     add = commands.add_parser("add", help="Add an indicator")
     add.add_argument("value")
     add.add_argument("--source", required=True, help="Evidence source label")
     add.add_argument("--reference", help="Optional public http(s) source URL")
-    add.add_argument("--confidence", choices=["low", "medium", "high", "unknown"], default="unknown")
+    add.add_argument(
+        "--confidence", choices=["low", "medium", "high", "unknown"], default="unknown"
+    )
     add.add_argument("--tag", action="append", default=[])
     add.add_argument("--context", default="")
     commands.add_parser("list", help="List stored indicators")
@@ -37,7 +43,9 @@ def main() -> int:
             kind, canonical = classify(args.value)
             evidence = Evidence(args.source, reference=args.reference, confidence=args.confidence)
             record = Indicator(canonical, kind, [evidence], args.tag, context=args.context)
-            existing = next((item for item in records if item.kind == kind and item.value == canonical), None)
+            existing = next(
+                (item for item in records if item.kind == kind and item.value == canonical), None
+            )
             if existing:
                 existing.evidence.append(evidence)
                 existing.tags = sorted(set(existing.tags) | set(record.tags))
@@ -47,15 +55,20 @@ def main() -> int:
             else:
                 records.append(record)
             save_indicators(args.db, records)
-            print(json.dumps({"status": "saved", "indicator": record.to_dict(),
-                              "assessment": score_indicator(record).to_dict()}, indent=2))
+            print(json.dumps({
+                "status": "saved",
+                "indicator": record.to_dict(),
+                "assessment": score_indicator(record).to_dict(),
+            }, indent=2))
         elif args.command == "list":
             for item in records:
-                print(json.dumps({"indicator": item.to_dict(),
-                                  "assessment": score_indicator(item).to_dict()}, sort_keys=True))
+                print(json.dumps({
+                    "indicator": item.to_dict(),
+                    "assessment": score_indicator(item).to_dict(),
+                }, sort_keys=True))
         elif args.command == "export":
-            Path(args.output).write_text(json.dumps([r.to_dict() for r in records], indent=2) + "\n",
-                                         encoding="utf-8")
+            payload = json.dumps([r.to_dict() for r in records], indent=2) + "\n"
+            Path(args.output).write_text(payload, encoding="utf-8")
             print(f"Exported {len(records)} indicator(s) to {args.output}")
         return 0
     except (OSError, ValueError) as exc:
