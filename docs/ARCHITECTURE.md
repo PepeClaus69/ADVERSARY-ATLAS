@@ -1,35 +1,34 @@
 # Architecture and design boundaries
 
-## Current data flow
+ADVERSARY-ATLAS has two local-first data domains: a sourced security-tool/framework catalog and an IOC/evidence registry.
 
-1. The CLI receives a user-supplied indicator and explicit evidence source.
-2. The classifier validates and canonicalizes supported IOC types.
-3. The domain model validates evidence metadata and normalizes tags.
-4. The JSONL store writes the full record set to a temporary file, flushes it, and atomically replaces the target.
-5. The scoring function returns a deterministic explanation of evidence completeness.
+## Tool catalog flow
+1. CLI accepts metadata and a required provenance/source label.
+2. SecurityTool validates required text fields, confidence, and optional HTTP(S) website.
+3. Duplicate names are rejected case-insensitively to prevent silent overwrites.
+4. JSONL persistence uses a temporary file, fsync, and atomic replacement.
+5. Catalog export writes a versioned JSON envelope; import checks schema identifier, supported version, record structure, and model constraints.
 
-## Data model
-
-An indicator contains a canonical `value`, a `kind`, evidence records, tags, first/last-seen timestamps, and analyst context. Evidence records contain a source label, collection timestamp, optional HTTP(S) reference, confidence label, and notes.
-
-Supported kinds in this release: IPv4, domain, HTTP(S) URL, SHA-256, and email. IPv6, CIDR ranges, file ingestion, and external feed integrations are not yet implemented.
+## IOC flow
+1. CLI receives a user-supplied indicator and explicit evidence source.
+2. Classifier validates and canonicalizes supported IOC types.
+3. Domain model validates evidence metadata and normalizes tags.
+4. JSONL store atomically replaces the target.
+5. Scoring returns a deterministic explanation of evidence completeness.
 
 ## Trust boundaries
+- User metadata and persisted JSON are untrusted input.
+- Website and evidence references are stored as metadata only; the application never fetches them.
+- Declared licenses and capabilities are source claims, not legal or security certification.
+- Local JSONL files may contain sensitive case data and require filesystem controls and backups.
+- IOC scores measure documentation quality only; they do not infer maliciousness, severity, attribution, or compromise.
+- No scanning, exploitation, active probing, or automated blocking is performed.
 
-- Input indicators and imported JSON are untrusted.
-- Evidence references are metadata; the application does not fetch them.
-- The local JSONL file may contain sensitive case data and should be protected with filesystem permissions and appropriate backups.
-- Scores measure documentation quality only; they do not infer maliciousness, severity, attribution, or compromise.
-- No network scanning, exploitation, active probing, or automated blocking is performed.
+## Reliability
+- Standard-library-only runtime dependencies.
+- JSONL persistence with atomic replacement.
+- Path and line-specific errors for malformed persisted records.
+- Versioned catalog envelope for interchange.
+- Explicit duplicate rejection for tool names.
 
-## Reliability choices
-
-- Standard-library-only runtime dependencies keep the core small.
-- JSONL makes records inspectable and stream-friendly.
-- Atomic replacement prevents partially written database files during normal local writes.
-- Invalid persisted records fail with a path and line number instead of being silently skipped.
-- Unit tests cover classification, validation, persistence, and scoring.
-
-## Planned extensions
-
-Future feed adapters must have explicit source allowlists, timeouts, response-size limits, schema validation, rate limits, provenance retention, and opt-in configuration. Relationship graphs must distinguish observed facts from analyst hypotheses. Any active assessment capability must remain opt-in, authorization-scoped, and separately documented.
+Future feed adapters require explicit allowlists, timeouts, response limits, schema validation, rate limits, provenance retention, and opt-in configuration.
