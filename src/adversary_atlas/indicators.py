@@ -7,7 +7,9 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 
 _SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
-_DOMAIN = re.compile(r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$")
+_DOMAIN = re.compile(
+    r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"
+)
 _EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
@@ -39,7 +41,7 @@ def classify(value: str) -> tuple[str, str]:
             ipaddress.ip_address(host)
         except ValueError:
             if not _DOMAIN.fullmatch(host):
-                raise ValueError("URL hostname is not a valid domain")
+                raise ValueError("URL hostname is not a valid domain") from None
         port = f":{parts.port}" if parts.port else ""
         netloc = host + port
         path = parts.path or "/"
