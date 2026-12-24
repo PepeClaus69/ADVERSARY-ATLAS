@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .indicators import classify
-from .models import Evidence, Indicator
+from .models import Evidence, Indicator, utc_now
 from .scoring import score_indicator
 from .store import load_indicators, save_indicators
 
@@ -48,6 +48,7 @@ def main() -> int:
             )
             if existing:
                 existing.evidence.append(evidence)
+                existing.last_seen = utc_now()
                 existing.tags = sorted(set(existing.tags) | set(record.tags))
                 if args.context:
                     existing.context = args.context
