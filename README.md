@@ -109,3 +109,14 @@ A high score means a better documented record. It is not threat severity, probab
 Designed for defensive documentation and analysis. The program does not execute cataloged tools, fetch external sources, scan networks, exploit systems, collect credentials, deliver payloads, or autonomously block activity. Users remain responsible for authorization, source accuracy, license verification, and sensitive-data handling. Tool metadata is not an endorsement.
 
 See SECURITY.md, docs/ARCHITECTURE.md, and LICENSE. Planned future work may include allowlisted feed adapters, source freshness workflows, analyst timelines, relationship graphs, and report generation; those features are not shipped.
+
+
+---
+
+## Historical account closeout
+
+**Status:** This repository is preserved as a historical source project. The PepeClaus identity was a secondary holiday-alt / holiday-gauntlet campaign identity and is retired as the active creator identity. The creator's primary public identity is [HuffmanMainNode](https://github.com/HuffmanMainNode). This fork is part of a documentation-only transition proposal; it is not a declaration that this repository has been transferred, renamed, archived, or placed under ongoing maintenance.
+
+Repository-specific state at closeout: the README identifies this as an initial alpha implementation. It documents a local IOC/evidence registry and security-tool catalog, with explicit limits: it is not a live threat-intelligence service, scanner, exploit framework, attribution engine, or malware verdict system. No production readiness or security audit is claimed.
+
+The original PepeClaus roadmap was not fully published as planned. The current independent movement is [GateSmashers](https://github.com/HuffmanMainNode/GateSmashers); it is not represented as a direct code successor to this repository. No direct successor is designated for this repository by this notice. The original source repository remains at its existing URL unless its owner separately approves a transfer or rename. This README does not create a Git transport redirect.
